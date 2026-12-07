@@ -3,18 +3,19 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
-
 import siteConfiguration from "./.figma/make/site.json";
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
-  // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
+  // .figma/make/deploy-preview passes `--mode development`
   const emitSourcemaps = mode === "development";
 
   return {
-    base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/",
+    base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}` : "./",
+    
     build: {
       sourcemap: emitSourcemaps ? "inline" : false,
+      // ... giữ nguyên phần code bên dưới của bạn
       minify: !emitSourcemaps,
     },
     plugins: [
@@ -34,14 +35,15 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
-      port: parseInt(process.env.PORT || "8443"),
-      strictPort: true,
-      // Tool files are separate from application source and must not trigger preview updates.
-      watch: {
-        ignored: ["**/.figma/**"],
-      },
-    },
+  host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
+  port: parseInt(process.env.PORT || "8443"),
+  strictPort: true,
+  allowedHosts: true,
+  // Tool files are separate from application source and must not trigger preview updates.
+  watch: {
+    ignored: ["**/.figma/**"],
+  },
+},
     preview: {
       host: process.env.FIGMA_DEV_SERVER_HOST || "0.0.0.0",
       port: parseInt(process.env.PORT || "8443"),
